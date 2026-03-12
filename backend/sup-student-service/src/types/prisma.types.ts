@@ -1,0 +1,102 @@
+import { Prisma } from "../generated/client"
+
+export type NullableJsonField = Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput;
+
+// Student table interface
+export type StudentWhereInput = Prisma.StudentWhereInput | undefined;
+export type StudentOrderByWithRelationInput = Prisma.StudentOrderByWithRelationInput;
+export type StudentUncheckedCreateInput = Prisma.StudentUncheckedCreateInput;
+export type StudentUncheckedUpdateInput = Prisma.StudentUncheckedUpdateInput;
+export type StudentWhereUniqueInput = Prisma.StudentWhereUniqueInput;
+export type StudentInclude = Prisma.StudentInclude;
+export type StudentGroupByOutputType = Prisma.StudentGroupByOutputType;
+export type StudentScalarFieldEnum = Prisma.StudentScalarFieldEnum;
+
+export type StudentClassWhereInput = Prisma.StudentClassWhereInput | undefined;
+export type StudentClassOrderByWithRelationInput = Prisma.StudentClassOrderByWithRelationInput;
+export type StudentClassUncheckedCreateInput = Prisma.StudentClassUncheckedCreateInput;
+export type StudentClassUncheckedUpdateInput = Prisma.StudentClassUncheckedUpdateInput;
+export type StudentClassWhereUniqueInput = Prisma.StudentClassWhereUniqueInput;
+
+export type ParentWhereInput = Prisma.ParentWhereInput | undefined;
+export type ParentOrderByWithRelationInput = Prisma.ParentOrderByWithRelationInput;
+export type ParentUncheckedCreateInput = Prisma.ParentUncheckedCreateInput;
+export type ParentCreateInput = Prisma.ParentCreateInput;
+export type ParentUncheckedUpdateInput = Prisma.ParentUncheckedUpdateInput;
+export type ParentWhereUniqueInput = Prisma.ParentWhereUniqueInput;
+export type ParentGroupByOutputType = Prisma.ParentGroupByOutputType;
+export type ParentScalarFieldEnum = Prisma.ParentScalarFieldEnum;
+
+export type StudentGuardianWhereInput = Prisma.StudentGuardianWhereInput | undefined;
+export type StudentGuardianOrderByWithRelationInput = Prisma.StudentGuardianOrderByWithRelationInput;
+export type StudentGuardianUncheckedCreateInput = Prisma.StudentGuardianUncheckedCreateInput;
+export type StudentGuardianUncheckedUpdateInput = Prisma.StudentGuardianUncheckedUpdateInput;
+export type StudentGuardianWhereUniqueInput = Prisma.StudentGuardianWhereUniqueInput;
+export type StudentGuardianInclude = Prisma.StudentGuardianInclude;
+
+// Student Registration
+export type StudentRegistrationWhereInput = Prisma.StudentRegistrationWhereInput | undefined;
+export type StudentRegistrationOrderByWithRelationInput = Prisma.StudentRegistrationOrderByWithRelationInput;
+export type StudentRegistrationUncheckedCreateInput = Prisma.StudentRegistrationUncheckedCreateInput;
+export type StudentRegistrationUncheckedUpdateInput = Prisma.StudentRegistrationUncheckedUpdateInput;
+export type StudentRegistrationWhereUniqueInput = Prisma.StudentRegistrationWhereUniqueInput;
+export type StudentRegistrationInclude = Prisma.StudentRegistrationInclude;
+export type StudentRegistrationScalarFieldEnum = Prisma.StudentRegistrationScalarFieldEnum;
+export type StudentRegistrationGroupByOutputType = Prisma.StudentRegistrationGroupByOutputType;
+
+// Student Registration History table interface
+export type StudentRegistrationHistoryWhereInput = Prisma.StudentRegistrationHistoryWhereInput | undefined;
+export type StudentRegistrationHistoryOrderByWithRelationInput = Prisma.StudentRegistrationHistoryOrderByWithRelationInput;
+export type StudentRegistrationHistoryUncheckedCreateInput = Prisma.StudentRegistrationHistoryUncheckedCreateInput;
+export type StudentRegistrationHistoryUncheckedUpdateInput = Prisma.StudentRegistrationHistoryUncheckedUpdateInput;
+export type StudentRegistrationHistoryWhereUniqueInput = Prisma.StudentRegistrationHistoryWhereUniqueInput;
+export type StudentRegistrationHistoryInclude = Prisma.StudentRegistrationHistoryInclude;
+
+// Student Registration
+export type StudentDocumentWhereInput = Prisma.StudentDocumentWhereInput | undefined;
+export type StudentDocumentOrderByWithRelationInput = Prisma.StudentDocumentOrderByWithRelationInput;
+export type StudentDocumentUncheckedCreateInput = Prisma.StudentDocumentUncheckedCreateInput;
+export type StudentDocumentUncheckedUpdateInput = Prisma.StudentDocumentUncheckedUpdateInput;
+export type StudentDocumentWhereUniqueInput = Prisma.StudentDocumentWhereUniqueInput;
+
+export type ViolationMasterUncheckedCreateInput = Prisma.ViolationMasterUncheckedCreateInput
+export type ViolationMasterOrderByWithRelationInput = Prisma.ViolationMasterOrderByWithRelationInput
+export type ViolationMasterWhereInput = Prisma.ViolationMasterWhereInput
+export type ViolationMasterUncheckedUpdateInput = Prisma.ViolationMasterUncheckedUpdateInput
+export type ViolationMasterWhereUniqueInput = Prisma.ViolationMasterWhereUniqueInput
+export type ViolationMasterInclude = Prisma.ViolationMasterInclude
+
+export type StudentViolationUncheckedCreateInput = Prisma.StudentViolationUncheckedCreateInput
+export type StudentViolationOrderByWithRelationInput = Prisma.StudentViolationOrderByWithRelationInput
+export type StudentViolationWhereInput = Prisma.StudentViolationWhereInput
+export type StudentViolationUncheckedUpdateInput = Prisma.StudentViolationUncheckedUpdateInput
+export type StudentViolationWhereUniqueInput = Prisma.StudentViolationWhereUniqueInput
+export type StudentViolationInclude = Prisma.StudentViolationInclude
+
+export type RegistrationApprovalCreateInput = Prisma.RegistrationApprovalCreateInput;
+export type RegistrationApprovalUncheckedCreateInput = Prisma.RegistrationApprovalUncheckedCreateInput;
+export type RegistrationApprovalWhereInput = Prisma.RegistrationApprovalWhereInput;
+export type RegistrationApprovalWhereUniqueInput = Prisma.RegistrationApprovalWhereUniqueInput;
+export type RegistrationApprovalUncheckedUpdateInput = Prisma.RegistrationApprovalUncheckedUpdateInput;
+
+// Old Data Deleted
+export type OldDataDeletedUncheckedCreateInput = Prisma.OldDataDeletedUncheckedCreateInput
+
+// Student Achievement
+export type StudentAchievementUncheckedCreateInput = Prisma.StudentAchievementUncheckedCreateInput
+export type StudentAchievementOrderByWithRelationInput = Prisma.StudentAchievementOrderByWithRelationInput
+export type StudentAchievementWhereInput = Prisma.StudentAchievementWhereInput
+export type StudentAchievementUncheckedUpdateInput = Prisma.StudentAchievementUncheckedUpdateInput
+export type StudentAchievementWhereUniqueInput = Prisma.StudentAchievementWhereUniqueInput
+export type StudentAchievementInclude = Prisma.StudentAchievementInclude
+
+// STUDENT ENTRANCE EXAM
+export type StudentEntranceExamUncheckedCreateInput = Prisma.StudentEntranceExamUncheckedCreateInput
+
+// Conseling
+export type StudentConselingUncheckedCreateInput = Prisma.ConselingUncheckedCreateInput
+export type StudentConselingOrderByWithRelationInput = Prisma.ConselingOrderByWithRelationInput
+export type StudentConselingWhereInput = Prisma.ConselingWhereInput
+export type StudentConselingUncheckedUpdateInput = Prisma.ConselingUncheckedUpdateInput
+export type StudentConselingWhereUniqueInput = Prisma.ConselingWhereUniqueInput
+export type StudentConselingInclude = Prisma.ConselingInclude

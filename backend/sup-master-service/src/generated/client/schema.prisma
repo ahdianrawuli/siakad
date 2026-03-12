@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model province {
+  id   String @id
+  name String
+
+  @@index([id])
+  @@index([name])
+  @@map("provinces")
+}
+
+model city {
+  id          String @id
+  name        String
+  province_id String
+
+  @@index([id])
+  @@index([name])
+  @@index([province_id])
+  @@map("cities")
+}
+
+model district {
+  id          String @id
+  name        String
+  province_id String
+  city_id     String
+
+  @@index([id])
+  @@index([name])
+  @@index([province_id])
+  @@index([city_id])
+  @@map("districts")
+}
+
+model village {
+  id          String @id
+  name        String
+  province_id String
+  city_id     String
+  district_id String
+
+  @@index([id])
+  @@index([name])
+  @@index([province_id])
+  @@index([city_id])
+  @@index([district_id])
+  @@map("villages")
+}
+
+model wa_record {
+  id           Int    @id @default(autoincrement())
+  type         String
+  phone_number String
+  message      String
+  status       String
+  response     String
+}
+
+model notification {
+  id               Int                  @id @default(autoincrement())
+  notification_id  String
+  user_id_from     String
+  user_entity_from UserEntities
+  user_id_to       String
+  user_entity_to   UserEntities
+  school_id        String
+  type             NotificationType
+  channel          NotificationChannels
+  method           NotificationMethods
+  content          Json
+  is_read          Boolean              @default(false)
+  created_at       DateTime?            @default(now()) @db.Timestamp(6)
+}
+
+model config_lists {
+  id    Int    @id @default(autoincrement())
+  code  String
+  value String
+}
+
+enum UserEntities {
+  SISWA
+  ORANG_TUA
+  GURU
+  STAFF
+}
+
+enum NotificationType {
+  FIREBASE
+  WHATSAPP
+}
+
+enum NotificationChannels {
+  CURRICULUM
+  MASTER
+  PAYMENT
+  SCHOOL
+  STUDENT
+  USER
+}
+
+enum NotificationMethods {
+  REGISTRATION
+  PAYMENT
+  CREATE_DATA
+  UPDATE_DATA
+  DELETE_DATA
+  PARENTS
+}

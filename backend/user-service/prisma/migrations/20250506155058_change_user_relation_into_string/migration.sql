@@ -1,0 +1,11 @@
+-- AlterTable
+ALTER TABLE "menus" ALTER COLUMN "updated_by" SET DATA TYPE TEXT,
+ALTER COLUMN "deleted_by" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "roles" ALTER COLUMN "updated_by" SET DATA TYPE TEXT,
+ALTER COLUMN "deleted_by" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "users" ALTER COLUMN "updated_by" SET DATA TYPE TEXT,
+ALTER COLUMN "deleted_by" SET DATA TYPE TEXT;

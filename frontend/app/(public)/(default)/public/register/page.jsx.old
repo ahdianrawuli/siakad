@@ -1,0 +1,563 @@
+"use client";
+import React, { useEffect, useState, useRef } from "react";
+
+import { useLoadingStore } from "@/store";
+import { isAllEmpty } from "@/lib/utils";
+
+import {
+    FormModal
+} from "@/components/customize/form-modal"
+
+import FormElement from "@/components/customize/form-element";
+import { showToast } from "@/components/customize/toast";
+import CreateFormData from "./components/form-data";
+import ThanksModal from "./components/modal/success"
+
+import Masters from "@api/masters";
+import Students from "@api/students";
+import Schools from "@api/schools"
+
+const RegisterPage = () => {
+    const registrationPathMapRef = useRef({});
+    const testLocationMapRef = useRef({});
+    const schoolIdRef = useRef("");
+    const { setLoading } = useLoadingStore();
+    const [formData, setFormData] = useState(() => CreateFormData());
+    const [errors, setErrors] = useState({});
+    const inputRefs = useRef({});
+    const [activeIndex, setActiveIndex] = useState(1);
+    const [isOpen, setIsOpen] = useState(false)
+    const [disableNext, setDisableNext] = useState(false)
+
+    const isVarParams = {
+        errors: errors,
+        setErrors: setErrors,
+        setFormData: setFormData
+    }
+
+    const getSchoolListsByFoundation = async () => {
+        try {
+            const foundationId = process.env.NEXT_PUBLIC_FOUNDATION_UUID
+
+            const response = await Schools.lists.byFoundation(foundationId)
+
+            if (response.success) {
+                let schools = response?.data?.item.map((school) => ({
+                    label: school?.school_name,
+                    value: school.id
+                }))
+
+                const registrationPathMap = response?.data?.item.reduce((acc, schoolData) => {
+                    if (schoolData?.registration_path != null) {
+                        acc[schoolData.id] = schoolData.registration_path.map((path) => ({
+                            label: path,
+                            value: path
+                        }));
+                    }
+                    return acc;
+                }, {});
+
+                const testLocationMap = response?.data?.item.reduce((acc, schoolData) => {
+                    if (schoolData?.available_test_location != null) {
+                        acc[schoolData.id] = schoolData.available_test_location.map((loc) => ({
+                            label: loc,
+                            value: loc
+                        }));
+                    }
+                    return acc;
+                }, {});
+
+                setFormData((prev) => ({
+                    ...prev,
+                    items: {
+                        ...prev.items,
+                        school_id: {
+                            ...prev.items.school_id,
+                            selectOptions: schools,
+                            onChangeFunction: {
+                                func: checkSchoolPpdb
+                            },
+                            ajax: [
+                                {
+                                    target: 'registration_path',
+                                    func: chooseRegistrationPath
+                                },
+                                {
+                                    target: 'test_location',
+                                    func: chooseTestLocation
+                                }
+                            ]
+                        },
+                    }
+                }));
+
+                registrationPathMapRef.current = registrationPathMap;
+                testLocationMapRef.current = testLocationMap;
+            }
+        } catch (error) {
+            console.log('Error Get School Lists By Foundation : ', error)
+        }
+    }
+
+    useEffect(() => {
+        getSchoolListsByFoundation();
+
+        setFormData((prev) => ({
+            ...prev,
+            items: {
+                ...prev.items,
+                siblings_in_school: {
+                    ...prev.items.siblings_in_school,
+                    onChangeFunction: {
+                        func: checkSiblingInSchool
+                    },
+                },
+            }
+        }));
+    }, [])
+
+    const checkSiblingInSchool = (value) => {
+        try {
+            if (value === 'TIDAK') {
+                setFormData((prev) => ({
+                    ...prev,
+                    items: {
+                        ...prev.items,
+                        siblings_name: {
+                            ...prev.items.siblings_name,
+                            required: false,
+                            value: "",
+                            options: {
+                                ...prev.items.siblings_name.options,
+                                type: 'hidden'
+                            }
+                        },
+                        siblings_level: {
+                            ...prev.items.siblings_level,
+                            required: false,
+                            value: "",
+                            options: {
+                                ...prev.items.siblings_level.options,
+                                type: 'hidden'
+                            }
+                        }
+                    }
+                }));
+            } else if (value === 'YA') {
+                setFormData((prev) => ({
+                    ...prev,
+                    items: {
+                        ...prev.items,
+                        siblings_name: {
+                            ...prev.items.siblings_name,
+                            required: true,
+                            options: {
+                                ...prev.items.siblings_name.options,
+                                type: 'text'
+                            }
+                        },
+                        siblings_level: {
+                            ...prev.items.siblings_level,
+                            required: true,
+                            options: {
+                                ...prev.items.siblings_level.options,
+                                type: 'text'
+                            }
+                        }
+                    }
+                }));
+            }
+        } catch (error) {
+            console.error('Error Check Sibling In School : ', error)
+        }
+    }
+    const checkSchoolPpdb = async (school_id) => {
+        setLoading(true)
+        try {
+            schoolIdRef.current = school_id
+            const response = await Schools.ppdb.detail.bySchoolId(school_id)
+
+            if (response.success) {
+                if (response.data?.in_period && response.data?.status === 'ACTIVE') {
+                    setDisableNext(false)
+                    setFormData((prev) => ({
+                        ...prev,
+                        items: {
+                            ...prev.items,
+                            ppdb_id: {
+                                ...prev.items.ppdb_id,
+                                value: response.data.id
+                            },
+                            entry_year: {
+                                ...prev.items.entry_year,
+                                value: response.data.academic_year
+                            }
+                        }
+                    }));
+                } else {
+                    setDisableNext(true)
+                    showToast('error', 'Tidak ada periode pendaftaran yang aktif saat ini', 1500)
+                    setTimeout(() => {
+                        setLoading(false)
+                    }, 1500)
+                }
+            } else {
+                setDisableNext(true)
+                setFormData((prev) => ({
+                    ...prev,
+                    items: {
+                        ...prev.items,
+                        ppdb_id: {
+                            ...prev.items.ppdb_id,
+                            value: ""
+                        },
+                        entry_year: {
+                            ...prev.items.entry_year,
+                            value: ""
+                        }
+                    }
+                }));
+                showToast('error', 'Tidak ada periode pendaftaran yang aktif saat ini', 1500)
+                setTimeout(() => {
+                    setLoading(false)
+                }, 1500)
+            }
+        } catch (error) {
+            console.error('Error Scheck Shool PPDB : ', error)
+        }
+    }
+
+    const selectRegistrationPath = async (value) => {
+        try {
+            const selectedSchoolId = schoolIdRef.current;
+            let currentTestLocations = testLocationMapRef.current[selectedSchoolId];
+            if (!value.toLowerCase().includes("reguler")) {
+                currentTestLocations = currentTestLocations.filter(
+                    (item) => item.label.toLowerCase() !== "online"
+                );
+            }
+
+            setFormData((prev) => ({
+                ...prev,
+                items: {
+                    ...prev.items,
+                    test_location: {
+                        ...prev.items.test_location,
+                        selectOptions: currentTestLocations,
+                    },
+                }
+            }));
+        } catch (error) {
+            console.error('Error Select Registration Path : ', error)
+        }
+    }
+
+    const chooseRegistrationPath = async (school_id) => {
+        try {
+            setFormData((prev) => ({
+                ...prev,
+                items: {
+                    ...prev.items,
+                    registration_path: {
+                        ...prev.items.registration_path,
+                        onChangeFunction: {
+                            func: selectRegistrationPath
+                        },
+                    },
+                }
+            }));
+            return registrationPathMapRef.current[school_id]
+        } catch (error) {
+            console.log('Error Choose Registration Path : ', error)
+        }
+    }
+
+    const chooseTestLocation = async (school_id) => {
+        try {
+            return testLocationMapRef.current[school_id]
+        } catch (error) {
+            console.log('Error Choose Test Location : ', error)
+        }
+    }
+
+    const getProvinsies = async () => {
+        try {
+            const response = await Masters.region.province.lists({
+                page: 1,
+                limit: 50
+            })
+
+            if (response.success) {
+                let provinsies = response?.data?.item.map((provinsi) => ({
+                    label: provinsi.name,
+                    value: provinsi.id
+                }));
+
+                setFormData((prev) => ({
+                    ...prev,
+                    items: {
+                        ...prev.items,
+                        province: {
+                            ...prev.items.province,
+                            selectOptions: provinsies,
+                            ajax: {
+                                target: 'city',
+                                func: getCities
+                            }
+                        },
+                        father_province: {
+                            ...prev.items.father_province,
+                            selectOptions: provinsies,
+                            ajax: {
+                                target: 'father_city',
+                                func: getCities
+                            }
+                        },
+                        mother_province: {
+                            ...prev.items.mother_province,
+                            selectOptions: provinsies,
+                            ajax: {
+                                target: 'mother_city',
+                                func: getCities
+                            }
+                        },
+                    }
+                }));
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const getCities = async (provId) => {
+        try {
+            const response = await Masters.region.city.byProvinceId(provId)
+
+            let cities = response.data.map((city) => ({
+                label: city.name,
+                value: city.id
+            }));
+
+            setFormData((prev) => ({
+                ...prev,
+                items: {
+                    ...prev.items,
+                    city: {
+                        ...prev.items.city,
+                        ajax: {
+                            target: 'district',
+                            func: getDistricts
+                        }
+                    },
+                    father_city: {
+                        ...prev.items.father_city,
+                        ajax: {
+                            target: 'father_district',
+                            func: getDistricts
+                        }
+                    },
+                    mother_city: {
+                        ...prev.items.mother_city,
+                        ajax: {
+                            target: 'mother_district',
+                            func: getDistricts
+                        }
+                    },
+                }
+            }));
+
+            return cities
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const getDistricts = async (cityId) => {
+        try {
+            const response = await Masters.region.district.byCityId(cityId)
+
+            let districts = response.data.map((district) => ({
+                label: district.name,
+                value: district.id
+            }));
+
+            setFormData((prev) => ({
+                ...prev,
+                items: {
+                    ...prev.items,
+                    district: {
+                        ...prev.items.district,
+                        ajax: {
+                            target: 'village',
+                            func: getVillages
+                        }
+                    },
+                    father_district: {
+                        ...prev.items.father_district,
+                        ajax: {
+                            target: 'father_village',
+                            func: getVillages
+                        }
+                    },
+                    mother_district: {
+                        ...prev.items.mother_district,
+                        ajax: {
+                            target: 'mother_village',
+                            func: getVillages
+                        }
+                    },
+                }
+            }));
+
+            return districts
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const getVillages = async (districtId) => {
+        try {
+            const response = await Masters.region.village.byDistrictId(districtId)
+
+            let villages = response.data.map((village) => ({
+                label: village.name,
+                value: village.id
+            }));
+
+            return villages
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(() => {
+        getProvinsies();
+    }, []);
+
+    const confirmRegistration = async (e) => {
+        setLoading(true)
+        try {
+            e.preventDefault();
+            const validation = FormElement.ValidateForm(null, formData.items, errors, inputRefs);
+
+            console.log('VALIDATION : ', validation)
+            setErrors(validation.errors)
+
+            if (!validation.isValid) {
+                showToast("error", "Masih ada kolom yang wajib diisi", 1500);
+                setTimeout(() => {
+                    setLoading(false)
+                }, 1500)
+
+                return;
+            }
+
+            setIsOpen(true);
+            setLoading(false);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleSubmit = async () => {
+        setLoading(true)
+        try {
+            const studentKeys = ["entry_year", "ppdb_id", "religion", "school_id", "registration_path", "test_location", "source", "name", "gender", "place_of_birth", "date_of_birth", "address", "province", "city", "district", "village", "postal_code", "birth_order", "number_of_siblings", "siblings_in_school", "siblings_name", "siblings_level", "school_origin", "school_origin_npsn", "nisn", "no_kk", "nik", "phone_number"];
+            const fatherKeys = ["father_name", "father_education", "father_nik", "father_gender", "father_phone_number", "father_email", "father_place_of_birth", "father_date_of_birth", "father_address", "father_province", "father_city", "father_district", "father_village", "father_postal_code", "father_job", "father_income_per_month"];
+            const motherKeys = ["mother_name", "mother_education", "mother_nik", "mother_gender", "mother_phone_number", "mother_email", "mother_place_of_birth", "mother_date_of_birth", "mother_address", "mother_province", "mother_city", "mother_district", "mother_village", "mother_postal_code", "mother_job", "mother_income_per_month"];
+
+            const studentData = studentKeys.reduce((acc, key) => {
+                acc[key] = formData.items[key]?.value;
+                return acc;
+            }, {});
+
+            if (studentData?.siblings_in_school === "YA")
+                studentData.sibling_student = [{
+                    name: studentData?.siblings_name || "",
+                    level: parseInt(studentData?.siblings_level) || 0
+                }]
+
+            studentData.birth_order = parseInt(studentData.birth_order)
+            studentData.number_of_siblings = parseInt(studentData.number_of_siblings)
+            studentData.photo = null
+
+            delete studentData?.siblings_in_school;
+            delete studentData?.siblings_name;
+            delete studentData?.siblings_level;
+
+            const fatherData = fatherKeys.reduce((acc, key) => {
+                acc[key.replace("father_", "")] = formData.items[key]?.value;
+                return acc;
+            }, {});
+            fatherData.relationship = 'FATHER'
+            fatherData.is_guardian = true
+            fatherData.phone_number_sec = ""
+
+            const motherData = motherKeys.reduce((acc, key) => {
+                acc[key.replace("mother_", "")] = formData.items[key]?.value;
+                return acc;
+            }, {});
+            motherData.is_guardian = false
+            motherData.phone_number_sec = ""
+
+            const registerData = {
+                school_id: studentKeys.school_id,
+                ...studentData,
+                guardian_info: [
+                    fatherData,
+                    ...(isAllEmpty(motherData) ? [] : [{ ...motherData, relationship: "MOTHER" }])
+                ]
+            }
+
+            const registration = await Students.register(registerData)
+
+            if (registration.success === true) {
+                setActiveIndex(2)
+                setLoading(false)
+            } else {
+                showToast("error", registration.message, 1500);
+                setTimeout(() => {
+                    setLoading(false)
+                }, 1500)
+                return;
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    return (
+        <>
+            <ThanksModal isOpen={isOpen} setIsOpen={setIsOpen} handleSubmit={handleSubmit} activeIndex={activeIndex} />
+            <div className="flex flex-col">
+                <div className="flex-1 min-h-[calc(100vh-410px)]">
+                    <div className="w-full lg:container mx-auto py-6 lg:py-4 md:py-2 px-4 md:px-6 lg:px-10">
+                        <div className="rounded-md bg-card text-card-foreground shadow-sm">
+                            <div
+                                className="mx-auto py-2 md:py-6 px-4 md:px-20 relative border-b-4 border-gray-600 mb-4
+                                            after:content-[''] after:absolute after:left-0 after:right-0 
+                                            after:bottom-[-6px] after:border-b after:border-gray-500"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="flex-1 text-base/4 md:text-2xl font-bold">
+                                        <p className="text-center">
+                                            FORMULIR PENDAFTARAN ONLINE PENERIMAAN SANTRI BARU
+                                        </p>
+                                        <p className="text-center">
+                                            TAHUN AJARAN 2026/2027
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <form onSubmit={confirmRegistration} className="space-y-5">
+                                <FormModal formData={formData} isVarParams={isVarParams} disableNext={disableNext} withDisableTabs={true} />
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default RegisterPage;

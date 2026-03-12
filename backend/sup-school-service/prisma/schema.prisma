@@ -1,0 +1,521 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model class_mast {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  class_name          String?                @db.VarChar
+  class_grade         Int?
+  school_id           String?                @db.Uuid
+  program_study       String?
+  academic_year       String?
+  flag_active         Boolean?               @default(true)
+  homeroom_teacher_id String?                @unique @db.Uuid
+  created_at          DateTime?              @db.Timestamp(6)
+  created_by          String?
+  updated_at          DateTime?              @db.Timestamp(6)
+  updated_by          String?
+  school              school_mast?           @relation(fields: [school_id], references: [id])
+  class_schedule      scheduled_class_mast[]
+  homeroom_teacher    teacher_user_mast?     @relation(fields: [homeroom_teacher_id], references: [id])
+}
+
+model curriculum_config_mast {
+  id                String       @id @default(uuid()) @db.Uuid
+  school_id         String?      @db.Uuid
+  curriculum_code   String?
+  curriculum_desc   String?
+  grade             Int?
+  academic_year     String?
+  curriculum_config Json?
+  flag_active       Boolean?
+  created_at        DateTime?    @db.Timestamp(6)
+  created_by        String?
+  updated_at        DateTime?    @db.Timestamp(6)
+  updated_by        String?
+  school            school_mast? @relation(fields: [school_id], references: [id])
+}
+
+model scheduled_class_mast {
+  id             Int                @id @default(autoincrement())
+  class_id       String?            @db.Uuid
+  class_category String?            @db.VarChar
+  teacher_id     String?            @db.Uuid
+  subject_code   String?            @db.VarChar
+  start_time     Int?
+  end_time       Int?
+  day            Int?
+  flag_status    Boolean?
+  created_at     DateTime?          @db.Timestamp(6)
+  created_by     String?            @db.VarChar
+  updated_at     DateTime?          @db.Timestamp(6)
+  updated_by     String?            @db.VarChar
+  class          class_mast?        @relation(fields: [class_id], references: [id])
+  teacher        teacher_user_mast? @relation(fields: [teacher_id], references: [id])
+}
+
+model scheduled_terms {
+  id                   String    @id @default(uuid()) @db.Uuid
+  scheduled_terms_code String
+  academic_year        String?   @db.VarChar
+  start_period         DateTime? @db.Timestamp(6)
+  end_period           DateTime? @db.Timestamp(6)
+  holiday_period       Json?
+  blackout_period      Json?
+  created_at           DateTime? @db.Timestamp(6)
+  created_by           String?
+  updated_at           DateTime? @db.Timestamp(6)
+  updated_by           String?
+}
+
+model foundation {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String
+  address         String
+  phone_primary   String
+  phone_secondary String?
+  email           String
+  contact_name    String?
+  status          FoundationStatus @default(INACTIVE)
+  subs_expired_at DateTime?        @db.Timestamp(6)
+  created_at      DateTime?        @db.Timestamp(6)
+  created_by      String?
+  updated_at      DateTime?        @db.Timestamp(6)
+  updated_by      String?
+  schools         school_mast[]
+}
+
+model school_mast {
+  id                       String                     @id @default(uuid()) @db.Uuid
+  foundation_id            String?                    @db.Uuid
+  school_id                String?                    @db.Uuid
+  npsn                     String
+  school_name              String?
+  school_config            Json?
+  school_code              String?
+  level                    SchoolLevel
+  address                  String
+  province                 String?
+  city                     String?
+  district                 String?
+  village                  String?
+  postal_code              String?
+  phone_primary            String
+  phone_secondary          String?
+  email                    String
+  logo                     String?
+  flag_active              Boolean?
+  available_test_location  Json?
+  registration_path        Json?
+  created_at               DateTime?                  @db.Timestamp(6)
+  created_by               String?
+  updated_at               DateTime?                  @db.Timestamp(6)
+  updated_by               String?
+  foundation               foundation?                @relation(fields: [foundation_id], references: [id])
+  staffs                   staff[]
+  facilities               school_facility[]
+  profile                  school_profile?
+  schedules                school_scheduled[]
+  teachers                 teacher_user_mast[]
+  structures               school_structure[]
+  classes                  class_mast[]
+  curriculum_config        curriculum_config_mast[]
+  ppdbs                    ppdb[]
+  dormitories              dormitories[]
+  school_registration_path school_registration_path[]
+  extracurriculars         extracurriculars[]
+}
+
+model school_profile {
+  id                 String       @id(map: "school_profile_pk") @default(uuid()) @db.Uuid
+  school_id          String       @unique @db.Uuid
+  school_address     String?      @db.VarChar
+  school_postal_code String?      @db.VarChar
+  school_province    String?      @db.VarChar
+  school_city        String?      @db.VarChar
+  school_district    String?      @db.VarChar
+  school_village     String?      @db.VarChar
+  school_npsn        String?      @db.VarChar
+  school             school_mast? @relation(fields: [school_id], references: [id])
+}
+
+model school_scheduled {
+  id              String       @id(map: "school_scheduled_mast_pkey") @default(uuid()) @db.Uuid
+  school_id       String?      @db.Uuid
+  grade           Int?
+  class_code      String?
+  academic_year   String?
+  subject_code    String?
+  teacher_user_id String?      @db.Uuid
+  start_time      Int?
+  end_time        Int?
+  created_at      DateTime?    @db.Timestamp(6)
+  created_by      String?
+  updated_at      DateTime?    @db.Timestamp(6)
+  updated_by      String?
+  school          school_mast? @relation(fields: [school_id], references: [id])
+}
+
+model school_config {
+  id    Int    @id @default(autoincrement())
+  code  String
+  name  String
+  value String?
+}
+
+model student_class_mast {
+  id         String    @id @default(uuid()) @db.Uuid
+  user_id    String?   @db.Uuid
+  class_id   String?   @db.Uuid
+  status     String?   @db.VarChar
+  created_at DateTime? @db.Timestamp(6)
+  created_by String?   @db.VarChar
+  updated_at DateTime? @db.Timestamp(6)
+  updated_by String?   @db.VarChar
+}
+
+model subject_mast {
+  id               String    @id @default(uuid()) @db.Uuid
+  subject_code     String?
+  subject_desc     String?
+  subject_category String?
+  subject_data     Json?
+  flag_active      Boolean?
+  created_at       DateTime? @db.Timestamp(6)
+  created_by       String?
+  updated_at       DateTime? @db.Timestamp(6)
+  updated_by       String?
+  curriculum_code  String?   @db.VarChar
+}
+
+model teacher_user_mast {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  user_id            String?                @db.Uuid
+  school_id          String?                @db.Uuid
+  nip                String?
+  nuptk              String
+  nik                String
+  full_name          String                 @db.VarChar
+  teacher_capacity   Json?
+  gender             Gender
+  birth_place        String
+  birth_date         DateTime               @db.Date
+  religion           Religion
+  marital_status     MaritalStatus
+  address            String
+  phone              String
+  email              String?                @unique
+  education_level    EducationLevel
+  education_name     String?
+  major              String?
+  employment_status  String?
+  join_date          DateTime?
+  end_date           DateTime?
+  picture            String?
+  status             StaffStatus            @default(INACTIVE)
+  created_at         DateTime?              @db.Timestamp(6)
+  created_by         String?                @db.VarChar
+  updated_at         DateTime?              @db.Timestamp(6)
+  updated_by         String?                @db.VarChar
+  school             school_mast?           @relation(fields: [school_id], references: [id])
+  structure          school_structure[]
+  class_schedule     scheduled_class_mast[]
+  class_homeroom     class_mast?
+  dormitoory_teacher dormitories[]
+}
+
+model staff {
+  id           String             @id @default(uuid()) @db.Uuid
+  school_id    String             @db.Uuid
+  nip          String?
+  name         String
+  code         String
+  position_id  Int
+  dob          DateTime?          @db.Date
+  gender       Gender
+  address      String
+  email        String
+  phone_number String
+  join_date    DateTime?
+  sk_no        String?
+  picture      String?
+  status       StaffStatus        @default(ACTIVE)
+  created_at   DateTime           @default(now()) @db.Timestamp(6)
+  created_by   String?            @db.VarChar
+  updated_at   DateTime?          @db.Timestamp(6)
+  updated_by   String?            @db.VarChar
+  school       school_mast        @relation(fields: [school_id], references: [id])
+  position     position           @relation(fields: [position_id], references: [id])
+  structure    school_structure[]
+}
+
+model position {
+  id         Int       @id @default(autoincrement())
+  position   String
+  school_id  String    @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamp(6)
+  created_by String?   @db.VarChar
+  updated_at DateTime? @db.Timestamp(6)
+  updated_by String?   @db.VarChar
+  staffs     staff[]
+}
+
+model school_facility {
+  id          Int         @id @default(autoincrement())
+  school_id   String      @db.Uuid
+  name        String
+  image       String
+  description String
+  order       Int
+  created_at  DateTime    @default(now()) @db.Timestamp(6)
+  created_by  String?
+  updated_at  DateTime?   @db.Timestamp(6)
+  updated_by  String?
+  school      school_mast @relation(fields: [school_id], references: [id])
+}
+
+model school_structure {
+  id          String    @id @default(uuid())
+  school_id   String    @db.Uuid
+  parent_id   String?
+  title       String
+  teacher_id  String?   @db.Uuid
+  staff_id    String?   @db.Uuid
+  description String?
+  order       Int       @default(0)
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  created_by  String?
+  updated_at  DateTime? @db.Timestamp(6)
+  updated_by  String?
+
+  school   school_mast        @relation(fields: [school_id], references: [id])
+  parent   school_structure?  @relation("StructureHierarchy", fields: [parent_id], references: [id])
+  children school_structure[] @relation("StructureHierarchy")
+  teacher  teacher_user_mast? @relation(fields: [teacher_id], references: [id])
+  staff    staff?             @relation(fields: [staff_id], references: [id])
+
+  @@index([school_id])
+  @@index([parent_id])
+}
+
+model ppdb {
+  id              String     @id @default(uuid())
+  school_id       String     @db.Uuid
+  academic_year   String
+  admission_round Json?
+  status          PpdbStatus @default(DRAFT)
+  created_at      DateTime   @default(now()) @db.Timestamp(6)
+  created_by      String?
+  updated_at      DateTime?  @db.Timestamp(6)
+  updated_by      String?
+
+  school school_mast @relation(fields: [school_id], references: [id])
+  periods         ppdb_period[]
+}
+
+model ppdb_period {
+  id                String  @id @default(uuid())
+  ppdb_id           String
+  name              String
+  price             String
+  start_period      String
+  end_period        String
+  admission_test    Json
+  ppdb              ppdb    @relation(fields: [ppdb_id], references: [id])
+}
+
+model template {
+  id        Int    @id @default(autoincrement())
+  school_id String
+  name      String
+  code      String
+  template  String
+}
+
+model dormitory_units {
+  id          String        @id @default(uuid()) @db.Uuid
+  school_id   String?       @db.Uuid
+  name        String
+  created_at  DateTime      @default(now()) @db.Timestamp(6)
+  created_by  String?
+  updated_at  DateTime?     @db.Timestamp(6)
+  updated_by  String?
+  dormitories dormitories[]
+}
+
+model dormitories {
+  id                   String            @id @default(uuid()) @db.Uuid
+  school_id            String            @db.Uuid
+  school               school_mast       @relation(fields: [school_id], references: [id])
+  name                 String?
+  dormitory_unit_id    String            @db.Uuid
+  dormitory_unit       dormitory_units   @relation(fields: [dormitory_unit_id], references: [id])
+  dormitory_teacher_id String            @db.Uuid
+  dormitory_teacher    teacher_user_mast @relation(fields: [dormitory_teacher_id], references: [id])
+  created_at           DateTime          @default(now()) @db.Timestamp(6)
+  created_by           String?
+  updated_at           DateTime?         @db.Timestamp(6)
+  updated_by           String?
+  dormitory_rooms      dormitory_rooms[]
+}
+
+model dormitory_rooms {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  dormitory_id            String                    @db.Uuid
+  dormitory               dormitories               @relation(fields: [dormitory_id], references: [id])
+  name                    String
+  created_at              DateTime                  @default(now()) @db.Timestamp(6)
+  created_by              String?
+  updated_at              DateTime?                 @db.Timestamp(6)
+  updated_by              String?
+  dormitory_room_students dormitory_room_students[]
+}
+
+model dormitory_room_students {
+  id                String          @id @default(uuid()) @db.Uuid
+  dormitory_room_id String          @db.Uuid
+  dormitory_room    dormitory_rooms @relation(fields: [dormitory_room_id], references: [id])
+  student_id        String          @unique
+  student_class     String?
+  student_name      String?
+  student_nisn      String?
+  student_nis       String?
+}
+
+model school_registration_path {
+  id         String                       @id @default(uuid()) @db.Uuid
+  school_id  String                       @db.Uuid
+  name       String
+  code       String
+  status     SchoolRegistrationPathStatus @default(ACTIVE)
+  created_at DateTime                     @default(now()) @db.Timestamp(6)
+  created_by String?
+  updated_at DateTime?                    @db.Timestamp(6)
+  updated_by String?
+  school     school_mast?                 @relation(fields: [school_id], references: [id])
+}
+
+model old_data_deleted {
+  id         Int      @id @default(autoincrement())
+  channel    String
+  data       Json
+  deleted_at DateTime @default(now()) @db.Timestamp(6)
+  deleted_by String
+}
+
+model extracurriculars {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  school_id               String                    @db.Uuid
+  school                  school_mast               @relation(fields: [school_id], references: [id])
+  name                    String
+  description             String?                   @db.Text
+  images                  String?
+  order                   Int                       @default(1)
+  status                  Boolean                   @default(true)
+  created_at              DateTime                  @default(now()) @db.Timestamp(6)
+  created_by              String?
+  updated_at              DateTime?                 @db.Timestamp(6)
+  updated_by              String?
+  studentExtracurriculars student_extracurricular[]
+
+  @@index([school_id])
+}
+
+model student_extracurricular {
+  id                 Int                           @id @default(autoincrement())
+  student_id         String
+  student_class      String?
+  student_name       String?
+  student_nisn       String?
+  student_nis        String?
+  extracurricular_id String                        @db.Uuid
+  extracurricular    extracurriculars              @relation(fields: [extracurricular_id], references: [id])
+  join_date          DateTime                      @default(now()) @db.Timestamp(6)
+  status             StudentExtracurricullarStatus @default(ACTIVE)
+  created_at         DateTime                      @default(now()) @db.Timestamp(6)
+  created_by         String?
+  updated_at         DateTime?                     @default(now()) @db.Timestamp(6)
+  updated_by         String?
+
+  @@index([extracurricular_id])
+  @@index([student_id])
+}
+
+enum StudentExtracurricullarStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PpdbStatus {
+  DRAFT
+  ACTIVE
+  ENDED
+  CLOSED
+  CANCELLED
+}
+
+enum Gender {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+  RETIRED
+  RESIGN
+}
+
+enum FoundationStatus {
+  INACTIVE
+  ACTIVE
+  EXPIRED
+}
+
+enum SchoolLevel {
+  TK
+  SD
+  SMP
+  SMA
+}
+
+enum Religion {
+  ISLAM
+  KRISTEN
+  KATOLIK
+  HINDU
+  BUDDHA
+  KONGHUCU
+  OTHER
+}
+
+enum MaritalStatus {
+  BELUM_MENIKAH
+  MENIKAH
+  CERAI_HIDUP
+  CERAI_MATI
+}
+
+enum SchoolRegistrationPathStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EducationLevel {
+  SD // Sekolah Dasar
+  SMP // Sekolah Menengah Pertama
+  SMA // Sekolah Menengah Atas / SMK
+  D1 // Diploma 1
+  D2 // Diploma 2
+  D3 // Diploma 3
+  D4 // Diploma 4
+  S1 // Sarjana
+  S2 // Magister
+  S3 // Doktor
+}

@@ -1,0 +1,14 @@
+{
+  "type": "service_account",
+  "project_id": "siakad-486101",
+  "private_key_id": "d5de2ab759aa42893addf26782d7bece30439b86",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDktgpdGif3I/Yn\naNzIS/5LUi5zxnIO+5ERqOD42G5WGdkPaSUXuZbZKy9CarIlqWvWunrywIRRMFjw\nry0/0vTPXecEew9lOq/A6tH8Ru/7D+BujfwY2pCUEyvokQ5AhhiihY37+rX+eHGE\nl7crjej0Y+jDYAI+iAMs1x2RT+4TUNZfUJAv65eJ18lifKdDyNItO4efiZAIQrkX\nON3eePyw+3nsSDNVcwzbKCsBYxGkjYQy8OthN+WTplznEH7VV2aRLltNjOgjiDi1\nKjmV/myufVzve6bW2IWESBSTktQknUOcVP16+DKCdgeOeIhUFJCUdkfBTxy2HplE\nk0+jZofNAgMBAAECggEAB8ZSbYjKlqxPyADYudcE0s2n4O1RikXYpXI0DPGFNVhq\nmGCuz0gn+G5EjIGbrbZn1o7/R/Ttv+QgrzSH7r/+l3VYjulEruBtrLquybXQSZy9\nYzS2FFLgZaWN3A7g86Y7UdGwGm09i47PmRNz5BSjuHm++16Y+kQzC26tRXfN9DUT\npkq3e1yQ4vqXD1KwqJSYslECysejfb1lCicIw3zvShJGEU7WWKsCRte2aiPSWFEO\nMKZLQssfdUHJ8mSliuyPIfev8R8m7qQkxSFVslloYTYZITDeL24Bp4F0vh4az9yR\nd/m6ORYYsZN2KAKqm+WKSc937rVNKZ/NQcCNJN2LYQKBgQD6zSizmXnCkj99VNIv\nJgbeY2LmY0lr4my/U4zcP/L7WjBB0Xatl1LDEKFTcNK910P42bksu0m/omWiJ+L7\nEQGjWS6PNj9Aewro9FrhhAlg3n4xmmLS7D7gIBYkgps7RDsBF6T8yh7UjyQTKDtp\nyAPybQMBXQbTseL6mUJXwPv7fQKBgQDpc6maC74zBAbpmtK1fD3esX/x+8tI+KHG\nQpm55M5sjJpKNnv+HDJMEW1l9HhLNMGCa2AWnuo7RaAyNoUkDtyLmWzWgyeTRCob\nnC4Rm/iZ52v4B75ocQXODIZ7nadNbEMU0UWEEsXlWhbTdjZiJSpHZSpp0jR/TQNi\nlZUBwdFOkQKBgQCt/Q/EcK94nO6wqtxZWx8evoII5E42KtFYdcTdsvuFBg8+Ser0\nCGug6XORqE565tC/3YNKFe/Wovmw4czkceraAG99aJu+xt1NuN8nXesHqbKQBNOU\nEdKYt4nE8FpyZiYs3tNVj36N5XOYWqvE+b5LOvb/xiKLT/fv88yDhl0JHQKBgQDJ\nnfKj7/Bb7uZpaiUASETGx1VQj72JT/GnYG2TdmAwr12xKkz7sS5fM83fd7tMeEuH\nb2SVJLn2ZrNrqlpiQdOHXQH6YVsUfJJBNikzXBjgElXU6Bsx6CqzQW4D5KxQ2Wc1\n22bGIdB3u85q4nUlXiOddWmj6r8cEk8SHU2LLvCtgQKBgQC5rY8wweu3s4I26ilM\n0lDYmQ4Z5IIeayhZXYNg1HbXNlA7G4att0w6Sy8cFiEBPXCxwZqkDnBGNDkZczpo\n3Bn+YiWvKt5raLIfiqx+bIXAzdfl94UunweF8TFCUFsJ34HduuPwheTJuCNRgZ28\nx3+tQTHXypPxTZlK+hSAQlYJCg==\n-----END PRIVATE KEY-----\n",
+  "client_email": "siakad-parabek@siakad-486101.iam.gserviceaccount.com",
+  "client_id": "116869688090377661391",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/siakad-parabek%40siakad-486101.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
+

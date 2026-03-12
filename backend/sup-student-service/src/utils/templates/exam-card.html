@@ -1,0 +1,122 @@
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            font-size: 12pt;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body style="width: 700px; padding: 0 20px 20px;">
+    <div style="width: 600px; margin: 0 auto 10px; border-bottom: 1px solid #038f44;">
+        <div style="display: flex; padding-bottom: 2px">
+            <div style="padding: 20px 0;">
+                <img src="https://storage.googleapis.com/supeer-object-storage/siakad-staging/other/1757880744479_7x5g8zn.png"
+                    width="60" height="80" />
+            </div>
+            <div style="flex-grow: 1; text-align: center;">
+                <img src="https://storage.googleapis.com/supeer-object-storage/siakad-staging/other/1757880416592_kpwpc8b.jpeg"
+                    height="60" />
+                <label
+                    style="display: block; font-size: 24px; line-height: 24px; font-weight: bold; color: #038f44">PANITIA
+                    PENERIMAAN SANTRI BARU</label>
+                <label style="display: block; font-size: 14px; line-height: 14px; font-weight: bold;">PONDOK PESANTREN
+                    SUMATERA THAWALIB PARABEK BUKITTINGGI AGAM</label>
+                <label style="display: block; font-size: 12px; line-height: 12px; font-weight: bold;">LADANG LAWEH,
+                    KECAMATAN BANUHAMPU KABUPATEN AGAM SUMATERA BARAT</label>
+                <span style="display: block; font-size: 10px;">Kode Pos: 26181, E-mail:
+                    {{foundation_email}}, Telepon/FAX: (0752) 31079, HP: {{foundation_phone}}</span>
+            </div>
+        </div>
+        <div style="display: block; border-top: 3px solid #038f44; height: 2px;">&nbsp;</div>
+    </div>
+    <div style="text-align:center">
+        <label style="display: block; font-size: 24px; font-weight: bold; line-height: 20px;">KARTU UJIAN CALON SANTRI
+            BARU</label>
+        <label style="display: block; font-size: 20px; font-weight: bold; margin-bottom: 20px">(Tahun Ajaran
+            {{academic_year}})</label>
+        <div style="text-align:center; border: 2px solid #000; width: 240px; padding: 5px; margin: 0 auto;">No.
+            Pendaftaran : <strong>{{registration_number}}</strong></div>
+    </div>
+
+    <table style="font-size: 14px; margin-top: 10px;" cellpadding="10" cellspacing="0" width="100%">
+        <tr>
+            <td style="color: #6c7280; font-weight: bold; width: 160px; ">NAMA</td>
+            <td style="width: 350px; border-top: 1px solid #000;">{{student_name}}</td>
+            <td rowspan="5" style="border: 1px solid #000;">
+                <img src={{photo}} width="140" height="160" />
+            </td>
+        </tr>
+        <tr>
+            <td style="color: #6c7280; font-weight: bold; width: 160px;">NISN</td>
+            <td style="width: 350px; border-top: 1px solid #000;">{{nisn}}</td>
+        </tr>
+        <tr>
+            <td style="color: #6c7280; font-weight: bold; width: 160px;">TEMPAT, TGL LAHIR</td>
+            <td style="width: 350px; border-top: 1px solid #000;">{{birth_place}}, {{birth_date}}</td>
+        </tr>
+        <tr>
+            <td style="color: #6c7280; font-weight: bold; width: 160px;">JENIS KELAMIN</td>
+            <td style="width: 350px; border-top: 1px solid #000;">{{gender}}</td>
+        </tr>
+        <tr>
+            <!-- <td style="color: #6c7280; font-weight: bold; width: 160px;">WHATSAPP</td> -->
+            <!-- <td style="width: 350px; border-top: 1px solid #000; border-bottom: 1px solid #000;">{{phone}}</td> -->
+        </tr>
+    </table>
+    <table style="font-size: 14px; margin-top: 10px; border-collapse: collapse;" border="1" cellpadding="7"
+        cellspacing="0" width="100%">
+        <tr>
+            <td colspan="2" style="font-size: 14px;">PILIHAN PENDAFTARAN</td>
+        </tr>
+        <tr>
+            <td style="width: 150px;">Unit Pendidikan</td>
+            <td style="width: 270px;">{{school_level}}</td>
+        </tr>
+        <tr>
+            <td style="width: 150px;">Jalur Pendaftaran</td>
+            <td style="width: 270px;">{{registration_path}}</td>
+        </tr>
+    </table>
+
+    <table style="font-size: 14px; margin-top: 10px; border-collapse: collapse;" border="1" cellpadding="7"
+        cellspacing="0" width="100%">
+        <tr>
+            <td colspan="2" style="font-size: 14px;">PELAKSANAAN UJIAN</td>
+        </tr>
+        <tr>
+            <td style="width: 150px;">Hari / Tanggal</td>
+            <td style="width: 270px;">{{exam_date}}</td>
+        </tr>
+        <tr>
+            <td style="width: 150px;">Waktu</td>
+            <td style="width: 270px;">{{exam_time}}</td>
+        </tr>
+        <tr>
+            <td style="width: 150px;">Tempat Pelaksanaan Seleksi</td>
+            <td style="width: 270px;">{{exam_location}}</td>
+        </tr>
+    </table>
+    <div style="display: flex; margin-top: 10px; gap: 5px; font-size: 13px;">
+        <div>
+            <img src="https://storage.googleapis.com/supeer-object-storage/siakad-staging/LOGO/qrcode-parabek-maps.png"
+                alt="QR Code - Pondok Pesantren Sumatera Thawalib Parabek" width="120" height="120" />
+        </div>
+        <div style="padding: 10px 0;">
+            <label style="font-weight: bold; display: block;">Lokasi Kampus 1</label>
+            <label style="font-weight: bold; display: block;">{{foundation_name}}</label>
+            <p style="margin: 0 0 5px 0; border-bottom: 1px solid #898989; padding-bottom: 5px;">{{school_address}}</p>
+            <span>CP: <strong>{{school_phone}}</strong></span>
+        </div>
+    </div>
+
+    <div style="margin-top: 15px; text-align: right; font-size: 12px; color: #6c7280;">
+        &copy; 2025 Pondok Pesantren Sumatera Thawalib Parabek
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "menus" ALTER COLUMN "updated_at" DROP NOT NULL,
+ALTER COLUMN "updated_by" DROP NOT NULL,
+ALTER COLUMN "deleted_at" DROP NOT NULL,
+ALTER COLUMN "deleted_by" DROP NOT NULL;
