@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { StudentAchievementCategory, StudentAchievementLevel, StudentAchievementStatus } from "../generated/client";
 import { ParamIdSchema, ParamIdToNumberSchema } from "./global.schema";
-import { optional } from "zod/v4";
 
 const AchievementCategoryEnum = z.nativeEnum(StudentAchievementCategory)
 const AchievementLevelEnum = z.nativeEnum(StudentAchievementLevel)

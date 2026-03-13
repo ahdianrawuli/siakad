@@ -1,0 +1,239 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: siakad-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sabiq1234
+      POSTGRES_DB: siakad_db
+    expose:
+      - "5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./dump-siakad_db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - autodev-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: siakad-redis
+    command: redis-server --requirepass p4Rab3k2025
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - autodev-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile
+    container_name: siakad-user-service
+    environment:
+      PORT: 4000
+      DATABASE_URL: "postgresql://postgres:sabiq1234@postgres:5432/siakad_db?schema=users"
+      JWT_SECRET: "p4Rab3k2025!!!"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: p4Rab3k2025
+      SCHOOL_SERVICE_HOST: http://school-service:4002
+      MASTER_SERVICE_HOST: http://master-service:4004
+      STUDENT_SERVICE_HOST: http://student-service:4001
+      INTERNAL_API_KEY: "parabek2025!"
+    expose:
+      - "4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  student-service:
+    build:
+      context: ./backend/sup-student-service
+      dockerfile: Dockerfile
+    container_name: siakad-student-service
+    environment:
+      PORT: 4001
+      DATABASE_URL: "postgresql://postgres:sabiq1234@postgres:5432/siakad_db?schema=student"
+      JWT_SECRET: "p4Rab3k2025!!!"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: sup2024!!
+      USER_SERVICE_HOST: http://user-service:4000
+      SCHOOL_SERVICE_HOST: http://school-service:4002
+      PAYMENT_SERVICE_HOST: http://payment-service:4005
+      MASTER_SERVICE_HOST: http://master-service:4004
+      CUR_SERVICE_HOST: http://curriculum-service:4003
+      INTERNAL_API_KEY: "parabek2025!"
+    expose:
+      - "4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  school-service:
+    build:
+      context: ./backend/sup-school-service
+      dockerfile: Dockerfile
+    container_name: siakad-school-service
+    environment:
+      PORT: 4002
+      DATABASE_URL: "postgresql://postgres:sabiq1234@postgres:5432/siakad_db?schema=school"
+      JWT_SECRET: "p4Rab3k2025!!!"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: sup2024!!
+      USER_SERVICE_HOST: http://user-service:4000
+      STUDENT_SERVICE_HOST: http://student-service:4001
+      MASTER_SERVICE_HOST: http://master-service:4003
+      INTERNAL_API_KEY: "parabek2025!"
+    expose:
+      - "4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  curriculum-service:
+    build:
+      context: ./backend/sup-service-curriculum
+      dockerfile: Dockerfile
+    container_name: siakad-curriculum-service
+    environment:
+      PORT: 4003
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: siakad_db
+      DB_USER: postgres
+      DB_PASSWORD: sabiq1234
+    expose:
+      - "4003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  master-service:
+    build:
+      context: ./backend/sup-master-service
+      dockerfile: Dockerfile
+    container_name: siakad-master-service
+    environment:
+      PORT: 4004
+      DATABASE_URL: "postgresql://postgres:sabiq1234@postgres:5432/siakad_db?schema=master"
+      JWT_SECRET: "p4Rab3k2025!!!"
+      USER_SERVICE_HOST: http://user-service:4000
+      INTERNAL_API_KEY: "parabek2025!"
+    expose:
+      - "4004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  payment-service:
+    build:
+      context: ./backend/sup-payment-service
+      dockerfile: Dockerfile
+    container_name: siakad-payment-service
+    environment:
+      PORT: 4005
+      DATABASE_URL: "postgresql://postgres:sabiq1234@postgres:5432/siakad_db?schema=payment"
+      JWT_SECRET: "p4Rab3k2025!!!"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: sup2024!!
+      USER_SERVICE_HOST: http://user-service:4000
+      STUDENT_SERVICE_HOST: http://student-service:4001
+      SCHOOL_SERVICE_HOST: http://school-service:4002
+      MASTER_SERVICE_HOST: http://master-service:4003
+      INTERNAL_API_KEY: "parabek2025!"
+    expose:
+      - "4005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  absence-service:
+    build:
+      context: ./backend/sup-absence-service
+      dockerfile: Dockerfile
+    container_name: siakad-absence-service
+    environment:
+      PORT: 4006
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: siakad_db
+      DB_USER: postgres
+      DB_PASSWORD: sabiq1234
+    expose:
+      - "4006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autodev-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: siakad-frontend
+    environment:
+      PORT: 8080
+      USER_SERVICE_HOST: http://user-service:4000
+      STUDENT_SERVICE_HOST: http://student-service:4001
+      SCHOOL_SERVICE_HOST: http://school-service:4002
+      CURRICULUM_SERVICE_HOST: http://curriculum-service:4003
+      MASTER_SERVICE_HOST: http://master-service:4004
+      PAYMENT_SERVICE_HOST: http://payment-service:4005
+      ABSENCE_SERVICE_HOST: http://absence-service:4006
+      INTERNAL_API_KEY: "parabek2025!"
+      JWT_SECRET: "p4Rab3k2025!!!"
+    expose:
+      - "8080"
+    depends_on:
+      - user-service
+      - student-service
+      - school-service
+      - master-service
+      - payment-service
+    networks:
+      - autodev-net
+
+networks:
+  autodev-net:
+    external: true
+
+volumes:
+  postgres_data:
+  redis_data:

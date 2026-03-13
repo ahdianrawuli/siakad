@@ -13,7 +13,7 @@ SET standard_conforming_strings = on;
 -- Roles
 --
 
-CREATE ROLE postgres;
+CREATE ROLE postgres IF NOT EXISTS;
 ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS;
 
 --

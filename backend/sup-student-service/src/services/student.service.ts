@@ -66,7 +66,6 @@ import { uploadFile } from "./api-client/master.client"
 // @ts-ignore
 import 'moment/locale/id';
 import { getRegionName } from "./mapping.serice";
-import { id } from "zod/v4/locales"
 
 async function getList(params: GetListSchema, school_id: string): Promise<any> {
     const {
